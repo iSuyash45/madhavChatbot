@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* Madhav branded loader */
+
+.madhav-ring {
+    animation: madhav-rotate 8s linear infinite;
+}
+
+.madhav-ring-reverse {
+    animation: madhav-rotate 12s linear infinite reverse;
+}
+
+.madhav-icon {
+    animation: madhav-breathe 2.8s ease-in-out infinite;
+}
+
+.madhav-particle {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #D6B779;
+    box-shadow: 0 0 12px rgba(214, 183, 121, 0.65);
+}
+
+.particle-one {
+    top: 8px;
+    left: 50%;
+    animation: madhav-float 2.5s ease-in-out infinite;
+}
+
+.particle-two {
+    right: 7px;
+    bottom: 35px;
+    animation: madhav-float 2.5s ease-in-out infinite 0.8s;
+}
+
+.particle-three {
+    left: 10px;
+    bottom: 35px;
+    animation: madhav-float 2.5s ease-in-out infinite 1.6s;
+}
+
+.madhav-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #B69A62;
+    animation: madhav-pulse 1.2s ease-in-out infinite;
+}
+
+.delay-200 {
+    animation-delay: 0.2s;
+}
+
+.delay-400 {
+    animation-delay: 0.4s;
+}
+
+@keyframes madhav-rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes madhav-breathe {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: scale(1.06);
+        opacity: 1;
+    }
+}
+
+@keyframes madhav-float {
+    0%, 100% {
+        transform: scale(0.8);
+        opacity: 0.45;
+    }
+
+    50% {
+        transform: scale(1.5);
+        opacity: 1;
+    }
+}
+
+@keyframes madhav-pulse {
+    0%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+
+    50% {
+        transform: translateY(-4px);
+        opacity: 1;
+    }
+}
+
+/* Accessibility: respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    .madhav-ring,
+    .madhav-ring-reverse,
+    .madhav-icon,
+    .madhav-particle,
+    .madhav-dot {
+        animation: none !important;
+    }
+}
