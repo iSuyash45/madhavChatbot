@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -9,8 +8,8 @@ app = FastAPI(title="Ollama Chat API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000",
-        "https://your-madhav-project.vercel.app",
-    ],
+                   "https://madhav-chatbot.vercel.app",
+                   "https://anagram-dandy-trekker.ngrok-free.dev"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]

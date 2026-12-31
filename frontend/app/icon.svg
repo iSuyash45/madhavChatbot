@@ -1,0 +1,43 @@
+
+<svg
+  xmlns="http://www.w3.org/2000/svg" viewBox="13 8 38 42" fill="none"
+>
+  <!-- Peacock feather -->
+  <path d="M37 18C35 10 42 5 51 5C51 14 46 20 37 21"
+    stroke="#D6B779" stroke-width="2" stroke-linecap="round"/>
+  <path d="M39 16C39 11 44 8 48 9C47 14 43 17 39 16"
+    fill="#249D8A"/>
+  <circle cx="44" cy="12" r="2.5" fill="#D6B779"/>
+
+  <!-- Crown -->
+  <path d="M17 27L19 16L26 22L32 13L38 22L45 16L47 28Z"
+    fill="#D6B779" stroke="#B69A62" stroke-width="1.2"
+    stroke-linejoin="round"/>
+
+  <!-- Face -->
+  <path d="M19 30C19 24 25 22 32 22C40 22 45 26 45 33V40C45 48 39 54 32 54C25 54 19 48 19 40Z"
+    fill="#A9CED0" stroke="#719FA1" stroke-width="1.2"/>
+
+  <!-- Hair -->
+  <path d="M19 32C15 27 19 22 25 23C21 27 22 31 19 34Z"
+    fill="#263C53"/>
+  <path d="M44 30C48 25 43 21 39 22"
+    stroke="#263C53" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Eyes -->
+  <path d="M24 35Q27 32 30 35M34 35Q37 32 40 35"
+    stroke="#263C53" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Tilak -->
+  <path d="M32 28L30 34H34Z" fill="#D6A84F"/>
+
+  <!-- Smile -->
+  <path d="M28 43Q32 46 36 43"
+    stroke="#496C75" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Flute -->
+  <path d="M8 49L55 34"
+    stroke="#D6B779" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M20 45L21 47M29 42L30 44M38 39L39 41M46 36L47 38"
+    stroke="#805D32" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

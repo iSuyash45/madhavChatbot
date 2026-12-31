@@ -1,8 +1,10 @@
 
+import asyncio
+import json
+
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-import json
 
 from app.services.ollamaService import (
     generate_response,
@@ -38,12 +40,22 @@ async def chat(request: ChatRequest):
 
             yield f"data: {json.dumps({'done': True})}\n\n"
 
-        except Exception:
+        except asyncio.CancelledError:
+            # Client disconnected or cancelled generation
+            raise
+
+        except Exception as error:
+            print(f"Generation error: {error}")
+
             yield f"data: {json.dumps({'error': 'Model generation failed'})}\n\n"
 
     return StreamingResponse(
         stream(),
-        media_type="text/event-stream"
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        }
     )
 
 

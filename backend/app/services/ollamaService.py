@@ -1,4 +1,7 @@
 
+import asyncio
+from contextlib import aclosing
+
 from langchain_ollama import ChatOllama
 from langchain_core.messages import (
     HumanMessage,
@@ -61,31 +64,45 @@ async def generate_response(conversation_id: str, user_message: str):
 
     messages = conversations[conversation_id]
 
-    messages.append(
-        HumanMessage(content=user_message)
-    )
+    human_message = HumanMessage(content=user_message)
+    messages.append(human_message)
 
     response_content = ""
 
     try:
-        for chunk in llm.stream(messages):
+        # Ensure the underlying async stream is closed on cancellation
+        async with aclosing(llm.astream(messages)) as stream:
 
-            token = chunk.content
+            async for chunk in stream:
 
-            if token:
-                response_content += token
-                yield token
+                token = chunk.content
 
+                if token:
+                    response_content += token
+                    yield token
+
+        # Save the assistant response only after successful completion
         messages.append(
             AIMessage(content=response_content)
         )
 
+    except asyncio.CancelledError:
+
+        # Remove the unanswered user message
+        if messages and messages[-1] is human_message:
+            messages.pop()
+
+        # Propagate cancellation to FastAPI
+        raise
+
     except Exception:
-        # Remove unanswered user message if generation fails
-        messages.pop()
+
+        # Remove the unanswered user message if generation fails
+        if messages and messages[-1] is human_message:
+            messages.pop()
+
         raise
 
 
 def reset_conversation(conversation_id: str):
-
     conversations.pop(conversation_id, None)

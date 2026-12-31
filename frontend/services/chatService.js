@@ -1,7 +1,12 @@
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-export async function sendMessage(conversationId, message, onToken) {
+export async function sendMessage(
+  conversationId,
+  message,
+  onToken,
+  signal
+) {
   const response = await fetch(`${API_BASE_URL}/api/chat`, {
     method: "POST",
     headers: {
@@ -11,52 +16,63 @@ export async function sendMessage(conversationId, message, onToken) {
       conversation_id: conversationId,
       message,
     }),
+    signal,
   });
 
-    if (!response.ok) {
-        throw new Error("Failed to communicate with backend");
-    }
+  if (!response.ok) {
+    throw new Error("Failed to communicate with backend");
+  }
 
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
+  if (!response.body) {
+    throw new Error("Backend returned an empty response stream");
+  }
 
-    let buffer = "";
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
 
+  let buffer = "";
+
+  try {
     while (true) {
+      const { done, value } = await reader.read();
 
-        const { done, value } = await reader.read();
+      if (done) break;
 
-        if (done) break;
+      buffer += decoder.decode(value, { stream: true });
 
-        buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split("\n\n");
+      buffer = events.pop();
 
-        const events = buffer.split("\n\n");
-        buffer = events.pop();
+      for (const event of events) {
+        const line = event
+          .split("\n")
+          .find((item) => item.startsWith("data: "));
 
-        for (const event of events) {
+        if (!line) continue;
 
-            const line = event
-                .split("\n")
-                .find(item => item.startsWith("data: "));
+        const data = JSON.parse(line.slice(6));
 
-            if (!line) continue;
-
-            const data = JSON.parse(line.slice(6));
-
-            if (data.token) {
-                onToken(data.token);
-            }
-
-            if (data.error) {
-                throw new Error(data.error);
-            }
+        if (data.token) {
+          onToken(data.token);
         }
+
+        if (data.error) {
+          throw new Error(data.error);
+        }
+      }
     }
+  } finally {
+    // Release the stream reader when finished or aborted
+    if (signal?.aborted) {
+      await reader.cancel().catch(() => {});
+    }
+
+    reader.releaseLock();
+  }
 }
 
 export async function resetConversation(conversationId) {
-
-    await fetch(`${API_BASE_URL}/api/reset/${conversationId}`, {
-        method: "POST"
-    });
+  await fetch(`${API_BASE_URL}/api/reset/${conversationId}`, {
+    method: "POST",
+  });
 }
