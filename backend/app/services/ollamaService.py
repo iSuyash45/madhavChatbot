@@ -1,6 +1,8 @@
-
 import asyncio
+import os
 from contextlib import aclosing
+
+import httpx
 
 from langchain_ollama import ChatOllama
 from langchain_core.messages import (
@@ -9,10 +11,12 @@ from langchain_core.messages import (
     SystemMessage
 )
 
-llm = ChatOllama(
-    model="qwen2.5-coder:3b",
-    temperature=0
-)
+DEFAULT_MODEL = "qwen2.5-coder:3b"
+
+OLLAMA_BASE_URL = os.getenv(
+    "OLLAMA_BASE_URL",
+    "http://127.0.0.1:11434"
+).rstrip("/")
 
 
 SYSTEM_PROMPT = """
@@ -55,7 +59,27 @@ understand things clearly and make thoughtful decisions.
 conversations = {}
 
 
-async def generate_response(conversation_id: str, user_message: str):
+async def list_available_models():
+    async with httpx.AsyncClient() as client:
+        response = await client.get(
+            f"{OLLAMA_BASE_URL}/api/tags"
+        )
+        response.raise_for_status()
+
+        data = response.json()
+
+        return [
+            model["name"]
+            for model in data.get("models", [])
+            if "embed" not in model["name"].lower()
+        ]
+
+
+async def generate_response(
+    conversation_id: str,
+    user_message: str,
+    model_name: str = DEFAULT_MODEL
+):
 
     if conversation_id not in conversations:
         conversations[conversation_id] = [
@@ -69,8 +93,13 @@ async def generate_response(conversation_id: str, user_message: str):
 
     response_content = ""
 
+    # Create the LLM using the selected model
+    llm = ChatOllama(
+        model=model_name,
+        temperature=0
+    )
+
     try:
-        # Ensure the underlying async stream is closed on cancellation
         async with aclosing(llm.astream(messages)) as stream:
 
             async for chunk in stream:
@@ -81,23 +110,19 @@ async def generate_response(conversation_id: str, user_message: str):
                     response_content += token
                     yield token
 
-        # Save the assistant response only after successful completion
         messages.append(
             AIMessage(content=response_content)
         )
 
     except asyncio.CancelledError:
 
-        # Remove the unanswered user message
         if messages and messages[-1] is human_message:
             messages.pop()
 
-        # Propagate cancellation to FastAPI
         raise
 
     except Exception:
 
-        # Remove the unanswered user message if generation fails
         if messages and messages[-1] is human_message:
             messages.pop()
 

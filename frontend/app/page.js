@@ -14,7 +14,22 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const inputRef = useRef(null);
 
-  const { messages, loading, handleSend: sendChatMessage,stopGeneration, handleNewChat:createNewChat } = useChat();
+  const {
+    messages,
+    loading,
+    handleSend: sendChatMessage,
+    stopGeneration,
+    handleNewChat: createNewChat,
+
+    // Model selection
+    models,
+    selectedModel,
+    setSelectedModel,
+    modelsLoading,
+    modelsError,
+
+  } = useChat();
+
   const { darkMode, setDarkMode, themeReady } = useTheme();
 
   useEffect(() => {
@@ -96,13 +111,19 @@ export default function Home() {
     <main className={`flex h-screen overflow-hidden transition-colors duration-300 ${
       darkMode ? "bg-[#171A20] text-[#E8E9E6]" : "bg-[#FAF9F6] text-[#343B36]"
     }`}>
-      <Sidebar
-        darkMode={darkMode}
-        sidebarOpen={sidebarOpen}
-        loading={loading}
-        onClose={() => setSidebarOpen(false)}
-        onNewChat={handleNewConversation}
-      />
+        <Sidebar
+          darkMode={darkMode}
+          sidebarOpen={sidebarOpen}
+          loading={loading}
+          onClose={() => setSidebarOpen(false)}
+          onNewChat={handleNewConversation}
+
+          models={models}
+          selectedModel={selectedModel}
+          onModelChange={setSelectedModel}
+          modelsLoading={modelsLoading}
+          modelsError={modelsError}
+        />
 
       <section className="flex flex-1 flex-col min-w-0">
         <ChatHeader

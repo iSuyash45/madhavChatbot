@@ -1,8 +1,15 @@
 
 "use client";
 
-import { useRef, useState } from "react";
-import { resetConversation, sendMessage } from "@/services/chatService";
+import { useEffect, useRef, useState } from "react";
+
+import {
+  getModels,
+  resetConversation,
+  sendMessage,
+} from "@/services/chatService";
+
+const DEFAULT_MODEL = "qwen2.5-coder:3b";
 
 export default function useChat() {
   const [conversationId, setConversationId] = useState(() =>
@@ -12,8 +19,58 @@ export default function useChat() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Keeps track of the currently running request
+  // Model selection state
+  const [models, setModels] = useState([]);
+  const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL);
+  const [modelsLoading, setModelsLoading] = useState(true);
+  const [modelsError, setModelsError] = useState(null);
+
   const abortControllerRef = useRef(null);
+
+  // Fetch installed Ollama models
+  useEffect(() => {
+    let active = true;
+
+    async function loadModels() {
+      try {
+        const availableModels = await getModels();
+
+        if (!active) return;
+
+        setModels(availableModels);
+
+        setSelectedModel((current) => {
+          if (availableModels.includes(current)) {
+            return current;
+          }
+
+          if (availableModels.includes(DEFAULT_MODEL)) {
+            return DEFAULT_MODEL;
+          }
+
+          return availableModels[0] || DEFAULT_MODEL;
+        });
+
+      } catch (error) {
+        console.error("Model loading error:", error);
+
+        if (active) {
+          setModelsError(error.message);
+        }
+
+      } finally {
+        if (active) {
+          setModelsLoading(false);
+        }
+      }
+    }
+
+    loadModels();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleSend(text) {
     const trimmedText = text.trim();
@@ -35,6 +92,7 @@ export default function useChat() {
       await sendMessage(
         conversationId,
         trimmedText,
+        selectedModel,
         (token) => {
           setMessages((previous) => {
             const updated = [...previous];
@@ -59,14 +117,13 @@ export default function useChat() {
       );
 
       return true;
+
     } catch (error) {
-      // A deliberate stop is not an application error
       if (error.name === "AbortError") {
         setMessages((previous) => {
           const updated = [...previous];
           const lastIndex = updated.length - 1;
 
-          // Remove the empty assistant placeholder if nothing was generated
           if (
             lastIndex >= 0 &&
             updated[lastIndex].role === "assistant" &&
@@ -98,6 +155,7 @@ export default function useChat() {
       });
 
       return false;
+
     } finally {
       if (abortControllerRef.current === controller) {
         abortControllerRef.current = null;
@@ -107,7 +165,6 @@ export default function useChat() {
     }
   }
 
-  // Stop the currently running response
   function stopGeneration() {
     abortControllerRef.current?.abort();
   }
@@ -130,6 +187,13 @@ export default function useChat() {
   return {
     messages,
     loading,
+
+    models,
+    selectedModel,
+    setSelectedModel,
+    modelsLoading,
+    modelsError,
+
     handleSend,
     stopGeneration,
     handleNewChat,

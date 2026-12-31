@@ -1,9 +1,29 @@
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
+
+export async function getModels() {
+  const response = await fetch(`${API_BASE_URL}/api/models`, {
+    method: "GET",
+    headers: {
+      "ngrok-skip-browser-warning": "true",
+    },
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Unable to fetch models: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.models || [];
+}
+
+
 export async function sendMessage(
   conversationId,
   message,
+  model,
   onToken,
   signal
 ) {
@@ -15,6 +35,7 @@ export async function sendMessage(
     body: JSON.stringify({
       conversation_id: conversationId,
       message,
+      model,
     }),
     signal,
   });
@@ -62,7 +83,6 @@ export async function sendMessage(
       }
     }
   } finally {
-    // Release the stream reader when finished or aborted
     if (signal?.aborted) {
       await reader.cancel().catch(() => {});
     }
